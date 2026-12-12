@@ -1,0 +1,10 @@
+{
+  "name": "new sprout",
+  "description": "Sprout: AI bookkeeping, CAC & tax compliance, business planning, and lender-ready credit scoring for Nigerian SMEs.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

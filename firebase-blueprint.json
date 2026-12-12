@@ -1,0 +1,661 @@
+{
+  "entities": {
+    "SmeBusiness": {
+      "title": "SmeBusiness",
+      "description": "A Nigerian small business or early-stage startup workspace owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Registered or trading name of the business."
+        },
+        "sector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Primary business sector."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "City and state where the business operates."
+        },
+        "businessStage": {
+          "type": "string",
+          "enum": ["informal_trader", "registered_sme", "growth_startup"],
+          "description": "Operating stage of the business or startup."
+        },
+        "legalStructure": {
+          "type": "string",
+          "enum": ["informal", "cac_business_name", "cac_ltd"],
+          "description": "Current CAC registration status."
+        },
+        "hasTin": {
+          "type": "boolean",
+          "description": "Whether the business has an active FIRS Tax Identification Number."
+        },
+        "hasBankAccount": {
+          "type": "boolean",
+          "description": "Whether the business separates transactions in a dedicated business bank account."
+        },
+        "hasContracts": {
+          "type": "boolean",
+          "description": "Whether basic legal contracts (client, supplier, co-founder or staff) are in place."
+        },
+        "hasOperationsDocs": {
+          "type": "boolean",
+          "description": "Whether core operating checklists and standard workflows are documented."
+        },
+        "recordKeepingMethod": {
+          "type": "string",
+          "enum": ["whatsapp_alerts", "notebooks", "pos_slips", "spreadsheets"],
+          "description": "How records are primarily kept today."
+        },
+        "monthlyRevenueBand": {
+          "type": "string",
+          "enum": ["under_250k", "250k_1m", "1m_5m", "over_5m"],
+          "description": "Approximate monthly turnover band in Naira."
+        },
+        "fundingGoal": {
+          "type": "string",
+          "enum": ["working_capital", "equipment", "inventory", "contract_readiness", "seed_investment"],
+          "description": "Primary bankability, loan, grant, or investment objective."
+        },
+        "planTier": {
+          "type": "string",
+          "enum": ["free", "pro"],
+          "description": "Subscription tier (Starter Free or Pro ₦7,000/mo)."
+        },
+        "ndpaConsent": {
+          "type": "boolean",
+          "description": "Explicit NDPA opt-in consent for processing forwarded alerts and uploaded receipts."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the business owner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "sector",
+        "location",
+        "legalStructure",
+        "hasTin",
+        "hasBankAccount",
+        "recordKeepingMethod",
+        "monthlyRevenueBand",
+        "fundingGoal",
+        "planTier",
+        "ndpaConsent",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LedgerTransaction": {
+      "title": "LedgerTransaction",
+      "description": "A verified or logged business transaction extracted from WhatsApp alerts, receipts, or manual entry.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["inflow", "outflow"]
+        },
+        "amountNgn": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "counterparty": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "source": {
+          "type": "string",
+          "enum": ["whatsapp_alert", "receipt_ocr", "statement_upload", "manual"]
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "businessId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "date",
+        "type",
+        "amountNgn",
+        "category",
+        "counterparty",
+        "description",
+        "source",
+        "verified",
+        "businessId",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BankabilityAction": {
+      "title": "BankabilityAction",
+      "description": "A prioritized bankability gap fix generated from the business assessment.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "whyItMatters": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "category": {
+          "type": "string",
+          "enum": ["compliance", "bookkeeping", "planning", "banking", "legal", "operations"]
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "estimatedCostNgn": {
+          "type": "number"
+        },
+        "estimatedTime": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "impactPoints": {
+          "type": "integer"
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "businessId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "priority",
+        "estimatedCostNgn",
+        "estimatedTime",
+        "impactPoints",
+        "done",
+        "businessId",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyTask": {
+      "title": "DailyTask",
+      "description": "A daily operational task helping a founder stay organized and bankable.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "dueLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "category": {
+          "type": "string",
+          "enum": ["sales", "records", "compliance", "operations"]
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "businessId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "dueLabel",
+        "category",
+        "done",
+        "businessId",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExpertRequest": {
+      "title": "ExpertRequest",
+      "description": "A founder request connecting to a vetted Nigerian accountant, tax adviser, lawyer, or operations specialist.",
+      "type": "object",
+      "properties": {
+        "expertId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "expertName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "specialty": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "startingPriceNgn": {
+          "type": "number"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["requested", "scheduled", "completed"]
+        },
+        "businessId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "expertId",
+        "expertName",
+        "specialty",
+        "startingPriceNgn",
+        "note",
+        "status",
+        "businessId",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SproutDocument": {
+      "title": "SproutDocument",
+      "description": "Drafted business plan, business model, financial statement, or legal contract template.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "docType": {
+          "type": "string",
+          "enum": [
+            "financial_statement",
+            "business_plan",
+            "business_model",
+            "contract",
+            "legal_template",
+            "compliance_pack"
+          ]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "guidanceNote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "businessId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "docType",
+        "content",
+        "guidanceNote",
+        "businessId",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Bankability copilot chat message in the business thread.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "specialist": {
+          "type": "string",
+          "enum": ["router", "bookkeeping", "compliance", "planning", "contracts", "readiness"]
+        },
+        "confidence": {
+          "type": "string",
+          "enum": ["high", "medium", "review_recommended"]
+        },
+        "citations": {
+          "type": "array",
+          "description": "Up to 5 source references cited by the specialist."
+        },
+        "businessId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "role",
+        "text",
+        "specialist",
+        "confidence",
+        "citations",
+        "businessId",
+        "ownerId",
+        "createdAt"
+      ]
+    },
+    "SharedReadinessPack": {
+      "title": "SharedReadinessPack",
+      "description": "Consented lender and investor shareable summary containing score and verified financial metrics (zero PII).",
+      "type": "object",
+      "properties": {
+        "businessId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "sector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "legalStructure": {
+          "type": "string",
+          "enum": ["informal", "cac_business_name", "cac_ltd"]
+        },
+        "hasTin": {
+          "type": "boolean"
+        },
+        "hasBankAccount": {
+          "type": "boolean"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "scoreBand": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "recordsScore": {
+          "type": "integer"
+        },
+        "cashflowScore": {
+          "type": "integer"
+        },
+        "complianceScore": {
+          "type": "integer"
+        },
+        "planningScore": {
+          "type": "integer"
+        },
+        "totalInflowNgn": {
+          "type": "number"
+        },
+        "totalOutflowNgn": {
+          "type": "number"
+        },
+        "verifiedTxCount": {
+          "type": "integer"
+        },
+        "completedActionsCount": {
+          "type": "integer"
+        },
+        "totalActionsCount": {
+          "type": "integer"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "businessId",
+        "businessName",
+        "sector",
+        "location",
+        "legalStructure",
+        "hasTin",
+        "hasBankAccount",
+        "score",
+        "scoreBand",
+        "recordsScore",
+        "cashflowScore",
+        "complianceScore",
+        "planningScore",
+        "totalInflowNgn",
+        "totalOutflowNgn",
+        "verifiedTxCount",
+        "completedActionsCount",
+        "totalActionsCount",
+        "isActive",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/businesses/{businessId}": {
+      "schema": {
+        "$ref": "#/entities/SmeBusiness"
+      },
+      "description": "User-owned Nigerian SME and startup profiles."
+    },
+    "/businesses/{businessId}/transactions/{txId}": {
+      "schema": {
+        "$ref": "#/entities/LedgerTransaction"
+      },
+      "description": "Ledger transactions extracted from WhatsApp alerts, receipts, or manual entry."
+    },
+    "/businesses/{businessId}/actionItems/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/BankabilityAction"
+      },
+      "description": "Prioritized bankability gap fixes for a business."
+    },
+    "/businesses/{businessId}/dailyTasks/{taskId}": {
+      "schema": {
+        "$ref": "#/entities/DailyTask"
+      },
+      "description": "Daily operational and financial habits checklist."
+    },
+    "/businesses/{businessId}/expertRequests/{reqId}": {
+      "schema": {
+        "$ref": "#/entities/ExpertRequest"
+      },
+      "description": "Founder requests to vetted human professionals."
+    },
+    "/businesses/{businessId}/documents/{docId}": {
+      "schema": {
+        "$ref": "#/entities/SproutDocument"
+      },
+      "description": "Drafted statements, business plans, models, and legal templates."
+    },
+    "/businesses/{businessId}/chatMessages/{msgId}": {
+      "schema": {
+        "$ref": "#/entities/ChatMessage"
+      },
+      "description": "AI bankability copilot chat history for a business."
+    },
+    "/sharedPacks/{packId}": {
+      "schema": {
+        "$ref": "#/entities/SharedReadinessPack"
+      },
+      "description": "Consented lender and investor shareable readiness packs accessed by link ID."
+    }
+  }
+}

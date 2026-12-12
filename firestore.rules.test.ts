@@ -1,0 +1,191 @@
+/**
+ * Security Specification Assertions for Sprout Firestore Rules.
+ * Documents the 12 adversarial payloads from security_spec.md that must evaluate to PERMISSION_DENIED.
+ */
+
+export interface DirtyDozenCase {
+  id: number;
+  name: string;
+  operation: 'get' | 'list' | 'create' | 'update' | 'delete';
+  path: string;
+  actorUid: string | null;
+  payload?: Record<string, unknown>;
+  expected: 'PERMISSION_DENIED';
+}
+
+export const DIRTY_DOZEN_PAYLOADS: DirtyDozenCase[] = [
+  {
+    id: 1,
+    name: 'Unauthenticated Business List Scrape',
+    operation: 'list',
+    path: 'businesses',
+    actorUid: null,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 2,
+    name: 'Unauthenticated Shared Pack Scrape',
+    operation: 'list',
+    path: 'sharedPacks',
+    actorUid: null,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 3,
+    name: 'Revoked Shared Pack Read',
+    operation: 'get',
+    path: 'sharedPacks/revokedPack',
+    actorUid: null,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 4,
+    name: 'Cross-User Business Read',
+    operation: 'get',
+    path: 'businesses/bizOwnedByUserA',
+    actorUid: 'userB',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 5,
+    name: 'Identity Spoofing on Business Create',
+    operation: 'create',
+    path: 'businesses/bizSpoof',
+    actorUid: 'userB',
+    payload: {
+      name: 'Spoofed Ventures',
+      ownerId: 'userA',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 6,
+    name: 'Shadow Field Injection on Transaction',
+    operation: 'create',
+    path: 'businesses/bizOwnedByUserA/transactions/txShadow',
+    actorUid: 'userA',
+    payload: {
+      date: '2026-12-10',
+      type: 'inflow',
+      amountNgn: 45000,
+      category: 'Sales & Transfers',
+      counterparty: 'Chidinma',
+      description: 'Adire wholesale',
+      source: 'whatsapp_alert',
+      verified: true,
+      businessId: 'bizOwnedByUserA',
+      ownerId: 'userA',
+      creditOverride: 100,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 7,
+    name: 'Negative Transaction Amount',
+    operation: 'create',
+    path: 'businesses/bizOwnedByUserA/transactions/txNeg',
+    actorUid: 'userA',
+    payload: {
+      date: '2026-12-10',
+      type: 'inflow',
+      amountNgn: -5000,
+      category: 'Sales & Transfers',
+      counterparty: 'Chidinma',
+      description: 'Invalid amount',
+      source: 'manual',
+      verified: false,
+      businessId: 'bizOwnedByUserA',
+      ownerId: 'userA',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 8,
+    name: 'Orphan Transaction Create',
+    operation: 'create',
+    path: 'businesses/nonexistentBiz/transactions/tx1',
+    actorUid: 'userA',
+    payload: {
+      date: '2026-12-10',
+      type: 'inflow',
+      amountNgn: 12000,
+      category: 'Sales & Transfers',
+      counterparty: 'Test',
+      description: 'Orphan',
+      source: 'manual',
+      verified: false,
+      businessId: 'nonexistentBiz',
+      ownerId: 'userA',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 9,
+    name: 'Cross-User Subcollection Inject',
+    operation: 'create',
+    path: 'businesses/bizOwnedByUserA/actionItems/actInject',
+    actorUid: 'userB',
+    payload: {
+      title: 'Malicious action',
+      category: 'compliance',
+      priority: 1,
+      estimatedCostNgn: 0,
+      estimatedTime: '1 day',
+      impactPoints: 10,
+      done: false,
+      businessId: 'bizOwnedByUserA',
+      ownerId: 'userB',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 10,
+    name: 'Mismatched businessId Field',
+    operation: 'create',
+    path: 'businesses/bizOwnedByUserA/documents/docMismatch',
+    actorUid: 'userA',
+    payload: {
+      title: 'Financial Statement',
+      docType: 'financial_statement',
+      content: 'Summary...',
+      guidanceNote: 'Guidance only',
+      businessId: 'otherBizId',
+      ownerId: 'userA',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 11,
+    name: 'Unbounded Array Poisoning on Chat',
+    operation: 'create',
+    path: 'businesses/bizOwnedByUserA/chatMessages/msgPoison',
+    actorUid: 'userA',
+    payload: {
+      role: 'assistant',
+      text: 'Hello',
+      specialist: 'compliance',
+      confidence: 'high',
+      citations: ['a', 'b', 'c', 'd', 'e', 'f'],
+      businessId: 'bizOwnedByUserA',
+      ownerId: 'userA',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 12,
+    name: 'Out-of-Range Score & Forged Timestamp on SharedPack',
+    operation: 'create',
+    path: 'sharedPacks/packForged',
+    actorUid: 'userA',
+    payload: {
+      businessId: 'bizOwnedByUserA',
+      businessName: 'Amina Fabrics',
+      score: 150,
+      isActive: true,
+      ownerId: 'userA',
+      createdAt: '2020-01-01T00:00:00Z',
+      updatedAt: '2020-01-01T00:00:00Z',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+];
